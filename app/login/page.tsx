@@ -90,7 +90,7 @@ export default function Login() {
 
         <Passwordfield onChange={(e) => setPassword(e.target.value)} />
 
-        <a href="">
+        <a href="/forgetpass">
           <p className="px-2 py-1 text-sm text-right hover:underline text-gray-600">
             Forgot Password?
           </p>

@@ -6,6 +6,7 @@ export async function registerUser(
   firstName: string,
   lastName: string
 ) {
+  // 1️⃣ Create user in Supabase Auth
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -17,7 +18,33 @@ export async function registerUser(
     },
   });
 
-  return { data, error };
+  if (error) {
+    return { error };
+  }
+
+  const user = data.user;
+
+  if (!user) {
+    return { error: { message: "User not created" } };
+  }
+
+  // 2️⃣ Create profile in profiles table
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .insert([
+      {
+        id: user.id,
+        first_name: firstName,
+        last_name: lastName,
+        role: "user",
+      },
+    ]);
+
+  if (profileError) {
+    return { error: profileError };
+  }
+
+  return { error: null };
 }
 
 export async function loginWithGoogle(redirectUrl: string) {
@@ -39,11 +66,22 @@ export async function loginUser(email: string, password: string) {
 
   return { data, error };
 }
+
 export async function resendConfirmationEmail(email: string) {
   const { data, error } = await supabase.auth.resend({
     type: "signup",
     email,
   });
+
+  return { data, error };
+}
+export async function resetPassword(email: string) {
+  const { data, error } = await supabase.auth.resetPasswordForEmail(
+    email,
+    {
+      redirectTo: `${window.location.origin}/reset-password`,
+    }
+  );
 
   return { data, error };
 }
